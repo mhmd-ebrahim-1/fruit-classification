@@ -118,10 +118,7 @@ class LiveCameraBody extends StatelessWidget {
                                     gradient: LinearGradient(
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
-                                      colors: [
-                                        Color(0xFF1A2844),
-                                        Color(0xFF0D1628),
-                                      ],
+                                      colors: [Color(0xFF1A2844), Color(0xFF0D1628)],
                                     ),
                                   ),
                                   child: hasStream
@@ -135,9 +132,7 @@ class LiveCameraBody extends StatelessWidget {
                                       : const Center(
                                           child: Text(
                                             'Camera stream not available',
-                                            style: TextStyle(
-                                              color: Colors.white70,
-                                            ),
+                                            style: TextStyle(color: Colors.white70),
                                           ),
                                         ),
                                 ),
@@ -204,13 +199,10 @@ class LiveCameraBody extends StatelessWidget {
                                           color: statusColorResolver(
                                             machine.lastClassification,
                                           ).withValues(alpha: 0.2),
-                                          borderRadius: BorderRadius.circular(
-                                            4,
-                                          ),
+                                          borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
-                                          machine.lastClassification
-                                              .toUpperCase(),
+                                          machine.lastClassification.toUpperCase(),
                                           style: TextStyle(
                                             color: statusColorResolver(
                                               machine.lastClassification,
@@ -301,11 +293,7 @@ class LiveCameraBody extends StatelessWidget {
                   }
 
                   return Column(
-                    children: [
-                      videoCard,
-                      const SizedBox(height: 10),
-                      detailsPanel,
-                    ],
+                    children: [videoCard, const SizedBox(height: 10), detailsPanel],
                   );
                 },
               ),

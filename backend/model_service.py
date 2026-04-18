@@ -218,10 +218,30 @@ def classify_fruit(model, frame, score_threshold: float, good_class_index: int =
 
             idx = int(np.argmax(output))
             score = float(output[idx])
-            label = FRUIT_LABELS[idx] if idx < len(FRUIT_LABELS) else f'class_{idx}'
+            
+            # ⚠️ WORKAROUND: If model has only 16 outputs (8 fruits × 2 states) but we expect 28
+            # Adjust labels based on actual output size
+            if len(output) == 16:
+                # Model format: pairs of healthy/rotten (Apple H/R, Banana H/R, ...)
+                FRUIT_LABELS_16 = [
+                    'Apple Healthy', 'Apple Rotten',
+                    'Banana Healthy', 'Banana Rotten',
+                    'Bellpepper Healthy', 'Bellpepper Rotten',
+                    'Carrot Healthy', 'Carrot Rotten',
+                    'Cucumber Healthy', 'Cucumber Rotten',
+                    'Grape Healthy', 'Grape Rotten',
+                    'Guava Healthy', 'Guava Rotten',
+                    'Jujube Healthy', 'Jujube Rotten',
+                ]
+                label = FRUIT_LABELS_16[idx] if idx < len(FRUIT_LABELS_16) else f'class_{idx}'
+            else:
+                label = FRUIT_LABELS[idx] if idx < len(FRUIT_LABELS) else f'class_{idx}'
             
             # Extract disease status from label (e.g., "Apple Healthy" or "Banana Rotten")
             status = 'healthy' if 'Healthy' in label else 'rotten'
+            
+            # ⚠️ DEBUG: Log predictions to detect if model is always predicting one class
+            print(f'📊 Prediction - Top 3 classes: {sorted(enumerate(output), key=lambda x: x[1], reverse=True)[:3]}')
 
         return score, status, label
     except Exception as e:

@@ -104,6 +104,13 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                     'healthyPercentage': round((state.healthy_count / state.classificationCount * 100) if state.classificationCount > 0 else 0, 1),
                     'rottenPercentage': round((state.rotten_count / state.classificationCount * 100) if state.classificationCount > 0 else 0, 1),
                 },
+                'modelQuality': {
+                    'healthyPredictions': state.predictions_per_status['healthy'],
+                    'rottenPredictions': state.predictions_per_status['rotten'],
+                    'healthyDistribution': round((state.predictions_per_status['healthy'] / max(state.classificationCount, 1) * 100), 1),
+                    'rottenDistribution': round((state.predictions_per_status['rotten'] / max(state.classificationCount, 1) * 100), 1),
+                    'warning': '⚠️ Model bias detected!' if (state.predictions_per_status['healthy'] / max(state.classificationCount, 1) > 0.95 or state.predictions_per_status['rotten'] / max(state.classificationCount, 1) > 0.95) and state.classificationCount > 50 else None,
+                },
                 'fruitStats': state.fruit_stats,
                 'recentLogs': logs[:10],
             }

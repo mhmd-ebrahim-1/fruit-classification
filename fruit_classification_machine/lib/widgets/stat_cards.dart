@@ -25,12 +25,8 @@ class StatisticCard extends StatelessWidget {
         backgroundColor ??
         (isDark ? const Color(0xFF1F3349) : const Color(0xFFEEF7FF));
     final cardEnd = isDark ? const Color(0xFF141E2E) : const Color(0xFFFAFCFE);
-    final borderColor = isDark
-        ? const Color(0xFF3B5D7D)
-        : const Color(0xFFBFDDF0);
-    final valueColor = isDark
-        ? const Color(0xFFF0F5FD)
-        : const Color(0xFF0F172A);
+    final borderColor = isDark ? const Color(0xFF3B5D7D) : const Color(0xFFBFDDF0);
+    final valueColor = isDark ? const Color(0xFFF0F5FD) : const Color(0xFF0F172A);
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -43,11 +39,7 @@ class StatisticCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor, width: 1),
         boxShadow: const [
-          BoxShadow(
-            color: Color(0x26000000),
-            blurRadius: 14,
-            offset: Offset(0, 8),
-          ),
+          BoxShadow(color: Color(0x26000000), blurRadius: 14, offset: Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -110,16 +102,10 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardStart = isDark
-        ? const Color(0xFF1A2F48)
-        : const Color(0xFFEEF7FF);
+    final cardStart = isDark ? const Color(0xFF1A2F48) : const Color(0xFFEEF7FF);
     final cardEnd = isDark ? const Color(0xFF0F1F35) : const Color(0xFFFAFCFE);
-    final borderColor = isDark
-        ? const Color(0xFF3B5A7D)
-        : const Color(0xFFBFD9F0);
-    final titleColor = isDark
-        ? const Color(0xFFE0E8F5)
-        : const Color(0xFF0F172A);
+    final borderColor = isDark ? const Color(0xFF3B5A7D) : const Color(0xFFBFD9F0);
+    final titleColor = isDark ? const Color(0xFFE0E8F5) : const Color(0xFF0F172A);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -132,11 +118,7 @@ class SectionCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: borderColor, width: 1),
         boxShadow: const [
-          BoxShadow(
-            color: Color(0x20000000),
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
+          BoxShadow(color: Color(0x20000000), blurRadius: 12, offset: Offset(0, 6)),
         ],
       ),
       child: Padding(
@@ -250,7 +232,7 @@ class FruitStatusWidget extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = _getStatusColor();
     final icon = _getStatusIcon();
-    
+
     // Extract fruit name from label (e.g., "Apple Healthy" -> "Apple")
     final fruitName = fruitLabel.split(' ').first;
 
@@ -260,10 +242,7 @@ class FruitStatusWidget extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.15),
-            color.withValues(alpha: 0.05),
-          ],
+          colors: [color.withValues(alpha: 0.15), color.withValues(alpha: 0.05)],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color, width: 2.5),

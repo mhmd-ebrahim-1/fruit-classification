@@ -111,6 +111,12 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
         state.last_classification = status
         state.last_label = label
         
+        # Update model quality monitoring
+        state.predictions_per_status[status] += 1
+        healthy_pct = 100 * state.predictions_per_status['healthy'] / max(state.classificationCount + 1, 1)
+        if state.classificationCount % 20 == 0:  # Log every 20 predictions
+            print(f"📈 Model Distribution - Healthy: {healthy_pct:.1f}% ({state.predictions_per_status['healthy']}/{state.classificationCount})")
+        
         # Update fruit statistics
         fruit_name = label.split()[0] if len(label.split()) > 0 else 'Unknown'
         if fruit_name in state.fruit_stats:

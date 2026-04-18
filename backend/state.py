@@ -52,6 +52,9 @@ class AppState:
             'Strawberry': {'healthy': 0, 'rotten': 0},
             'Tomato': {'healthy': 0, 'rotten': 0},
         }
+        
+        # Model quality monitoring
+        self.predictions_per_status = {'healthy': 0, 'rotten': 0}
 
 
 state = AppState()
