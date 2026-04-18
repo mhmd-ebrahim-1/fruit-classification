@@ -110,6 +110,16 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
         state.last_score = score
         state.last_classification = status
         state.last_label = label
+        
+        # Update fruit statistics
+        fruit_name = label.split()[0] if len(label.split()) > 0 else 'Unknown'
+        if fruit_name in state.fruit_stats:
+            state.fruit_stats[fruit_name][status] += 1
+        state.classificationCount += 1
+        if status == 'healthy':
+            state.healthy_count += 1
+        else:
+            state.rotten_count += 1
 
         # Send command to Arduino hardware
         if state.arduino is not None:
@@ -120,10 +130,10 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
             if state.arduino.is_connected():
                 try:
                     # Determine servo position based on classification
-                    if status == 'good':
-                        target_servo_pos = state.servo_pos_normal
+                    if status == 'healthy':
+                        target_servo_pos = state.servo_pos_healthy
                     else:
-                        target_servo_pos = state.servo_pos_abnormal
+                        target_servo_pos = state.servo_pos_rotten
 
                     # Send command: speed, servo_pos, Kp, Ki, Kd
                     state.arduino.send_command(
@@ -151,7 +161,7 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
             save_log_fn(score, status, state.machine_speed)
 
         text = f'{label} | {status.upper()} - {score:.2f}'
-        color = (0, 255, 0) if status == 'good' else (0, 0, 255)
+        color = (0, 255, 0) if status == 'healthy' else (0, 0, 255)
         if box is not None:
             x, y, w, h = box
             cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)

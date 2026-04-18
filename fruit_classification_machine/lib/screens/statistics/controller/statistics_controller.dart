@@ -28,17 +28,17 @@ class StatisticsController extends ChangeNotifier {
     }
 
     final total = sourceLogs.length;
-    final good = sourceLogs
-        .where((log) => log.status.toLowerCase() == 'good')
+    final healthy = sourceLogs
+        .where((log) => log.status.toLowerCase() == 'healthy')
         .length;
-    final bad = total - good;
+    final rotten = total - healthy;
     final avg =
         sourceLogs.map((log) => log.score).reduce((a, b) => a + b) / total;
 
     _statistics = Statistics(
       totalFruits: total,
-      goodFruits: good,
-      badFruits: bad,
+      healthyFruits: healthy,
+      rottenFruits: rotten,
       averageScore: avg,
     );
   }

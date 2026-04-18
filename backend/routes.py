@@ -68,8 +68,8 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
         logs = get_logs_fn(100)
 
         total = len(logs)
-        good_count = sum(1 for log in logs if log['status'] == 'good')
-        bad_count = sum(1 for log in logs if log['status'] == 'bad')
+        healthy_count = sum(1 for log in logs if log['status'] == 'healthy')
+        rotten_count = sum(1 for log in logs if log['status'] == 'rotten')
         avg_score = sum(log['score'] for log in logs) / total if total > 0 else 0
 
         return jsonify(
@@ -79,9 +79,9 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                 'current_score': round(state.last_score, 4),
                 'last_classification': state.last_classification,
                 'last_label': state.last_label,
-                'total_fruits': total,
-                'good_fruits': good_count,
-                'bad_fruits': bad_count,
+                'total_fruits': state.classificationCount,
+                'healthy_fruits': state.healthy_count,
+                'rotten_fruits': state.rotten_count,
                 'status': 'running' if state.machine_running else 'stopped',
                 'machineSpeed': state.machine_speed,
                 'scoreThreshold': state.score_threshold,
@@ -93,17 +93,18 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                     'kd': state.pid_kd,
                 },
                 'servo': {
-                    'normalPosition': state.servo_pos_normal,
-                    'abnormalPosition': state.servo_pos_abnormal,
+                    'healthyPosition': state.servo_pos_healthy,
+                    'rottenPosition': state.servo_pos_rotten,
                 },
                 'stats': {
-                    'totalFruits': total,
-                    'goodFruits': good_count,
-                    'badFruits': bad_count,
+                    'totalFruits': state.classificationCount,
+                    'healthyFruits': state.healthy_count,
+                    'rottenFruits': state.rotten_count,
                     'averageScore': round(avg_score, 4),
-                    'goodPercentage': round((good_count / total * 100) if total > 0 else 0, 1),
-                    'badPercentage': round((bad_count / total * 100) if total > 0 else 0, 1),
+                    'healthyPercentage': round((state.healthy_count / state.classificationCount * 100) if state.classificationCount > 0 else 0, 1),
+                    'rottenPercentage': round((state.rotten_count / state.classificationCount * 100) if state.classificationCount > 0 else 0, 1),
                 },
+                'fruitStats': state.fruit_stats,
                 'recentLogs': logs[:10],
             }
         )
@@ -232,29 +233,29 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
 
     @app.route('/settings/servo', methods=['GET'])
     def get_servo_settings():
-        """Get servo positions."""
+        """Get servo positions for healthy and rotten fruit."""
         return jsonify(
             {
-                'normalPosition': state.servo_pos_normal,
-                'abnormalPosition': state.servo_pos_abnormal,
+                'healthyPosition': state.servo_pos_healthy,
+                'rottenPosition': state.servo_pos_rotten,
             }
         )
 
     @app.route('/settings/servo', methods=['POST'])
     def set_servo_settings():
-        """Update servo positions."""
+        """Update servo positions for healthy and rotten fruit."""
         data = request.json or {}
 
-        if 'normalPosition' in data:
-            state.servo_pos_normal = int(data['normalPosition'])
-        if 'abnormalPosition' in data:
-            state.servo_pos_abnormal = int(data['abnormalPosition'])
+        if 'healthyPosition' in data:
+            state.servo_pos_healthy = int(data['healthyPosition'])
+        if 'rottenPosition' in data:
+            state.servo_pos_rotten = int(data['rottenPosition'])
 
         return jsonify(
             {
                 'success': True,
-                'normalPosition': state.servo_pos_normal,
-                'abnormalPosition': state.servo_pos_abnormal,
+                'healthyPosition': state.servo_pos_healthy,
+                'rottenPosition': state.servo_pos_rotten,
             }
         )
 

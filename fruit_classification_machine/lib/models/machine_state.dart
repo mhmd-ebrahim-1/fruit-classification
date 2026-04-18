@@ -1,12 +1,12 @@
-/// MachineState model represents the current state of the fruit classification machine
+/// MachineState model represents the current state of the fruit disease detection machine
 class MachineState {
   final bool isRunning;
   final double currentSpeed;
   final double currentScore;
-  final String lastClassification; // 'good', 'bad', or 'unknown'
+  final String lastClassification; // 'healthy', 'rotten', or 'unknown'
   final int totalFruitsProcessed;
-  final int goodFruits;
-  final int badFruits;
+  final int healthyFruits;
+  final int rottenFruits;
   final DateTime lastUpdate;
 
   MachineState({
@@ -15,8 +15,8 @@ class MachineState {
     required this.currentScore,
     required this.lastClassification,
     required this.totalFruitsProcessed,
-    required this.goodFruits,
-    required this.badFruits,
+    required this.healthyFruits,
+    required this.rottenFruits,
     required this.lastUpdate,
   });
 
@@ -28,8 +28,8 @@ class MachineState {
       currentScore: (json['current_score'] as num? ?? 0.0).toDouble(),
       lastClassification: json['last_classification'] as String? ?? 'unknown',
       totalFruitsProcessed: json['total_fruits'] as int? ?? 0,
-      goodFruits: json['good_fruits'] as int? ?? 0,
-      badFruits: json['bad_fruits'] as int? ?? 0,
+      healthyFruits: json['healthy_fruits'] as int? ?? 0,
+      rottenFruits: json['rotten_fruits'] as int? ?? 0,
       lastUpdate: DateTime.now(),
     );
   }
@@ -42,8 +42,8 @@ class MachineState {
       'current_score': currentScore,
       'last_classification': lastClassification,
       'total_fruits': totalFruitsProcessed,
-      'good_fruits': goodFruits,
-      'bad_fruits': badFruits,
+      'healthy_fruits': healthyFruits,
+      'rotten_fruits': rottenFruits,
       'last_update': lastUpdate.toIso8601String(),
     };
   }
@@ -55,8 +55,8 @@ class MachineState {
     double? currentScore,
     String? lastClassification,
     int? totalFruitsProcessed,
-    int? goodFruits,
-    int? badFruits,
+    int? healthyFruits,
+    int? rottenFruits,
     DateTime? lastUpdate,
   }) {
     return MachineState(
@@ -65,8 +65,8 @@ class MachineState {
       currentScore: currentScore ?? this.currentScore,
       lastClassification: lastClassification ?? this.lastClassification,
       totalFruitsProcessed: totalFruitsProcessed ?? this.totalFruitsProcessed,
-      goodFruits: goodFruits ?? this.goodFruits,
-      badFruits: badFruits ?? this.badFruits,
+      healthyFruits: healthyFruits ?? this.healthyFruits,
+      rottenFruits: rottenFruits ?? this.rottenFruits,
       lastUpdate: lastUpdate ?? this.lastUpdate,
     );
   }

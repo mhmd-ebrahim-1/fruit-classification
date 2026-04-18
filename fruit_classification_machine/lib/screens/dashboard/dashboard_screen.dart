@@ -45,9 +45,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'good':
+      case 'healthy':
         return Colors.green;
-      case 'bad':
+      case 'rotten':
         return Colors.red;
       default:
         return Colors.orange;

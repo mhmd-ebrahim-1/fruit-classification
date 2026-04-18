@@ -45,8 +45,8 @@ class FruitClassificationApp extends StatelessWidget {
             useMaterial3: true,
             brightness: Brightness.light,
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF0D9488),
-              secondary: Color(0xFFF97316),
+              primary: Color(0xFF059669),  // Healthy Green
+              secondary: Color(0xFFDC2626),  // Rotten Red
               tertiary: Color(0xFF0284C7),
               surface: Color(0xFFF8FAFC),
               onSurface: Color(0xFF0F172A),
@@ -68,18 +68,19 @@ class FruitClassificationApp extends StatelessWidget {
               ),
             ),
             appBarTheme: const AppBarTheme(
-              backgroundColor: Colors.transparent,
+              backgroundColor: Color(0xFF059669),
               elevation: 0,
               scrolledUnderElevation: 0,
+              foregroundColor: Colors.white,
             ),
             navigationBarTheme: NavigationBarThemeData(
-              backgroundColor: Colors.transparent,
-              indicatorColor: const Color(0x330D9488),
+              backgroundColor: const Color(0xFFFAFAFA),
+              indicatorColor: const Color(0xFFD1FAE5),
               labelTextStyle: WidgetStateProperty.resolveWith((states) {
                 final isSelected = states.contains(WidgetState.selected);
                 return TextStyle(
                   color: isSelected
-                      ? const Color(0xFF0F172A)
+                      ? const Color(0xFF059669)
                       : const Color(0xFF64748B),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 );
@@ -89,18 +90,19 @@ class FruitClassificationApp extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 foregroundColor: Colors.white,
                 iconColor: Colors.white,
-                elevation: 0,
-                shadowColor: Colors.transparent,
+                elevation: 2,
+                shadowColor: const Color(0xFF059669).withOpacity(0.3),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 14,
+                  horizontal: 20,
+                  vertical: 16,
                 ),
                 textStyle: const TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
                 ),
               ),
             ),
@@ -119,8 +121,8 @@ class FruitClassificationApp extends StatelessWidget {
             useMaterial3: true,
             brightness: Brightness.dark,
             colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF14B8A6),
-              secondary: Color(0xFFFB923C),
+              primary: Color(0xFF10B981),  // Healthy Green (Lighter for dark mode)
+              secondary: Color(0xFFF87171),  // Rotten Red (Lighter for dark mode)
               tertiary: Color(0xFF38BDF8),
               surface: Color(0xFF121A2B),
               onSurface: Color(0xFFE2E8F0),
@@ -142,18 +144,19 @@ class FruitClassificationApp extends StatelessWidget {
               ),
             ),
             appBarTheme: const AppBarTheme(
-              backgroundColor: Colors.transparent,
+              backgroundColor: Color(0xFF1E293B),
               elevation: 0,
               scrolledUnderElevation: 0,
+              foregroundColor: Color(0xFF10B981),
             ),
             navigationBarTheme: NavigationBarThemeData(
-              backgroundColor: Colors.transparent,
-              indicatorColor: const Color(0x332DD4BF),
+              backgroundColor: const Color(0xFF1E293B),
+              indicatorColor: const Color(0xFF10B98140),
               labelTextStyle: WidgetStateProperty.resolveWith((states) {
                 final isSelected = states.contains(WidgetState.selected);
                 return TextStyle(
                   color: isSelected
-                      ? const Color(0xFFE2E8F0)
+                      ? const Color(0xFF10B981)
                       : const Color(0xFF94A3B8),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 );
@@ -163,18 +166,19 @@ class FruitClassificationApp extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 foregroundColor: Colors.white,
                 iconColor: Colors.white,
-                elevation: 0,
-                shadowColor: Colors.transparent,
+                elevation: 2,
+                shadowColor: const Color(0xFF10B981).withOpacity(0.3),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 14,
+                  horizontal: 20,
+                  vertical: 16,
                 ),
                 textStyle: const TextStyle(
                   color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
                 ),
               ),
             ),

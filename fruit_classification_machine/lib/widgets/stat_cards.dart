@@ -212,7 +212,7 @@ class StatusIndicator extends StatelessWidget {
 
 /// Fruit classification status widget
 class FruitStatusWidget extends StatelessWidget {
-  final String status; // 'good', 'bad', or 'unknown'
+  final String status; // 'healthy', 'rotten', or 'unknown'
   final double score;
 
   const FruitStatusWidget({
@@ -223,9 +223,9 @@ class FruitStatusWidget extends StatelessWidget {
 
   Color _getStatusColor() {
     switch (status.toLowerCase()) {
-      case 'good':
+      case 'healthy':
         return Colors.green;
-      case 'bad':
+      case 'rotten':
         return Colors.red;
       default:
         return Colors.orange;
@@ -234,9 +234,9 @@ class FruitStatusWidget extends StatelessWidget {
 
   IconData _getStatusIcon() {
     switch (status.toLowerCase()) {
-      case 'good':
+      case 'healthy':
         return Icons.check_circle;
-      case 'bad':
+      case 'rotten':
         return Icons.cancel;
       default:
         return Icons.help;

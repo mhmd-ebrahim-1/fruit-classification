@@ -27,8 +27,31 @@ class AppState:
         self.pid_kp = 0.3
         self.pid_ki = 0.001
         self.pid_kd = 0.002
-        self.servo_pos_normal = 42      # Servo position for normal fruit
-        self.servo_pos_abnormal = 148   # Servo position for abnormal fruit
+        self.servo_pos_healthy = 42      # Servo position for healthy fruit
+        self.servo_pos_rotten = 148      # Servo position for rotten fruit
+        
+        # Classification counters for 28 classes (16 fruits × 2 states)
+        self.classificationCount = 0
+        self.healthy_count = 0
+        self.rotten_count = 0
+        
+        # Per-fruit counters for analytics
+        self.fruit_stats = {
+            'Apple': {'healthy': 0, 'rotten': 0},
+            'Banana': {'healthy': 0, 'rotten': 0},
+            'Bellpepper': {'healthy': 0, 'rotten': 0},
+            'Carrot': {'healthy': 0, 'rotten': 0},
+            'Cucumber': {'healthy': 0, 'rotten': 0},
+            'Grape': {'healthy': 0, 'rotten': 0},
+            'Guava': {'healthy': 0, 'rotten': 0},
+            'Jujube': {'healthy': 0, 'rotten': 0},
+            'Mango': {'healthy': 0, 'rotten': 0},
+            'Orange': {'healthy': 0, 'rotten': 0},
+            'Pomegranate': {'healthy': 0, 'rotten': 0},
+            'Potato': {'healthy': 0, 'rotten': 0},
+            'Strawberry': {'healthy': 0, 'rotten': 0},
+            'Tomato': {'healthy': 0, 'rotten': 0},
+        }
 
 
 state = AppState()

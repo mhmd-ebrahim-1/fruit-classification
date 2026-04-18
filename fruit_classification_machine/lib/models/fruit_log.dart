@@ -3,7 +3,7 @@ class FruitLog {
   final int? id;
   final DateTime timestamp;
   final double score;
-  final String status; // 'good' or 'bad'
+  final String status; // 'healthy' or 'rotten'
   final double machineSpeed;
 
   FruitLog({

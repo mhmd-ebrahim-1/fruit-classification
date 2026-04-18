@@ -58,15 +58,15 @@ class DashboardBody extends StatelessWidget {
                                   iconColor: Colors.blue[300],
                                 ),
                                 StatisticCard(
-                                  label: 'Good Fruits',
-                                  value: '${machine.goodFruits}',
-                                  icon: Icons.check_circle,
+                                  label: 'Healthy Fruits',
+                                  value: '${machine.healthyFruits}',
+                                  icon: Icons.favorite,
                                   iconColor: Colors.green[300],
                                 ),
                                 StatisticCard(
-                                  label: 'Bad Fruits',
-                                  value: '${machine.badFruits}',
-                                  icon: Icons.cancel,
+                                  label: 'Rotten Fruits',
+                                  value: '${machine.rottenFruits}',
+                                  icon: Icons.warning,
                                   iconColor: Colors.red[300],
                                 ),
                                 StatisticCard(
@@ -200,7 +200,7 @@ class DashboardBody extends StatelessWidget {
                                                           value: stats
                                                               .goodPercentage,
                                                           title:
-                                                              '${stats.goodPercentage.toStringAsFixed(1)}%',
+                                                              '${stats.healthyPercentage.toStringAsFixed(1)}%',
                                                           radius: 56,
                                                           titleStyle:
                                                               const TextStyle(
@@ -219,7 +219,7 @@ class DashboardBody extends StatelessWidget {
                                                           value: stats
                                                               .badPercentage,
                                                           title:
-                                                              '${stats.badPercentage.toStringAsFixed(1)}%',
+                                                              '${stats.rottenPercentage.toStringAsFixed(1)}%',
                                                           radius: 56,
                                                           titleStyle:
                                                               const TextStyle(
@@ -280,13 +280,13 @@ class DashboardBody extends StatelessWidget {
                                           const SizedBox(height: 8),
                                           _summaryRow(
                                             'Good Fruits:',
-                                            '${stats.goodFruits}',
+                                            '${stats.healthyFruits}',
                                             Colors.green,
                                           ),
                                           const SizedBox(height: 8),
                                           _summaryRow(
                                             'Bad Fruits:',
-                                            '${stats.badFruits}',
+                                            '${stats.rottenFruits}',
                                             Colors.red,
                                           ),
                                           const SizedBox(height: 8),
@@ -318,9 +318,9 @@ class DashboardBody extends StatelessWidget {
                                             sections: [
                                               PieChartSectionData(
                                                 color: const Color(0xFF22C55E),
-                                                value: stats.goodPercentage,
+                                                value: stats.healthyPercentage,
                                                 title:
-                                                    '${stats.goodPercentage.toStringAsFixed(1)}%',
+                                                    '${stats.healthyPercentage.toStringAsFixed(1)}%',
                                                 radius: 56,
                                                 titleStyle: const TextStyle(
                                                   color: Colors.white,
@@ -330,9 +330,9 @@ class DashboardBody extends StatelessWidget {
                                               ),
                                               PieChartSectionData(
                                                 color: const Color(0xFFF97316),
-                                                value: stats.badPercentage,
+                                                value: stats.rottenPercentage,
                                                 title:
-                                                    '${stats.badPercentage.toStringAsFixed(1)}%',
+                                                    '${stats.rottenPercentage.toStringAsFixed(1)}%',
                                                 radius: 56,
                                                 titleStyle: const TextStyle(
                                                   color: Colors.white,
@@ -386,13 +386,13 @@ class DashboardBody extends StatelessWidget {
                                     const SizedBox(height: 8),
                                     _summaryRow(
                                       'Good Fruits:',
-                                      '${stats.goodFruits}',
+                                      '${stats.healthyFruits}',
                                       Colors.green,
                                     ),
                                     const SizedBox(height: 8),
                                     _summaryRow(
                                       'Bad Fruits:',
-                                      '${stats.badFruits}',
+                                      '${stats.rottenFruits}',
                                       Colors.red,
                                     ),
                                     const SizedBox(height: 8),
