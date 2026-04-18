@@ -75,6 +75,20 @@ def _extract_fruit_roi(frame):
 def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> None:
     retry_count = 0
     max_retries = 5
+    
+    # Object tracking: store last known centroid and label
+    last_centroid = None
+    last_label = None
+    centroid_distance_threshold = 50  # pixels - if fruit moves >50px, it's NEW fruit
+    frames_since_last_classification = 0
+    max_frames_without_reclass = 2  # Re-classify every 2-3 frames for stability
+    
+    # Motor speed update: send speed commands regularly, not just on classification
+    frames_since_last_speed_update = 0
+    max_frames_between_speed_updates = 10  # Send speed command every 10 frames (~300ms at 30fps)
+    
+    # Frame update tracking - ensure frames update every loop
+    frame_count = 0
 
     while True:
         if state.camera is None or not state.camera.isOpened():
@@ -99,109 +113,203 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
             print('Failed to read frame from camera')
             time.sleep(0.1)
             continue
-
+        
+        # PRIORITY 1: Update frame immediately so Flask stream always has fresh frames
+        frame_count += 1
+        
+        # Extract ROI for classification (non-blocking)
         roi, box = _extract_fruit_roi(frame)
-        score, status, label = classify_fruit_fn(
-            state.model,
-            roi,
-            state.score_threshold,
-            state.good_class_index,
-        )
-        state.last_score = score
-        state.last_classification = status
-        state.last_label = label
+        should_classify = False
+        is_new_fruit = False
         
-        # Update model quality monitoring
-        state.predictions_per_status[status] += 1
-        healthy_pct = 100 * state.predictions_per_status['healthy'] / max(state.classificationCount + 1, 1)
-        if state.classificationCount % 20 == 0:  # Log every 20 predictions
-            print(f"📈 Model Distribution - Healthy: {healthy_pct:.1f}% ({state.predictions_per_status['healthy']}/{state.classificationCount})")
-        
-        # Update fruit statistics
-        fruit_name = label.split()[0] if len(label.split()) > 0 else 'Unknown'
-        if fruit_name in state.fruit_stats:
-            state.fruit_stats[fruit_name][status] += 1
-        state.classificationCount += 1
-        if status == 'healthy':
-            state.healthy_count += 1
+        if box is not None:
+            x, y, w, h = box
+            current_centroid = (x + w // 2, y + h // 2)
+            
+            # Check if it's a new/different fruit
+            if last_centroid is None:
+                # First fruit detected
+                is_new_fruit = True
+                should_classify = True
+                print("🎯 NEW FRUIT DETECTED - Starting classification")
+            else:
+                # Calculate distance from last known centroid
+                distance = ((current_centroid[0] - last_centroid[0])**2 + 
+                           (current_centroid[1] - last_centroid[1])**2)**0.5
+                
+                if distance > centroid_distance_threshold:
+                    # Fruit moved significantly - NEW fruit detected!
+                    is_new_fruit = True
+                    should_classify = True
+                    print(f"🎯 NEW FRUIT DETECTED (moved {distance:.0f}px) - Reclassifying")
+                    frames_since_last_classification = 0
+                elif frames_since_last_classification >= max_frames_without_reclass:
+                    # Classify every few frames for stability (same fruit)
+                    should_classify = True
+                    frames_since_last_classification = 0
+            
+            # Update tracking
+            last_centroid = current_centroid
+            frames_since_last_classification += 1
+            
+            # Do classification if needed (non-blocking, just calls model inference)
+            if should_classify:
+                score, status, label = classify_fruit_fn(
+                    state.model,
+                    roi,
+                    state.score_threshold,
+                    state.good_class_index,
+                )
+                state.last_score = score
+                state.last_classification = status
+                state.last_label = label
+                
+                # Count stats: new fruits or when label changes
+                label_changed = (last_label is not None and last_label != label)
+                if is_new_fruit or label_changed:
+                    state.predictions_per_status[status] += 1
+                    state.classificationCount += 1
+                    if status == 'healthy':
+                        state.healthy_count += 1
+                    else:
+                        state.rotten_count += 1
+                    
+                    healthy_pct = 100 * state.predictions_per_status['healthy'] / max(state.classificationCount, 1)
+                    if is_new_fruit:
+                        print(f"🎯 NEW: {label} | {status.upper()} - {score:.2f}")
+                    else:
+                        print(f"🔄 CHANGED: {last_label} → {label} | {status.upper()} - {score:.2f}")
+                    print(f"   Distribution: {healthy_pct:.1f}% | Total: {state.classificationCount}")
+                else:
+                    # Same fruit, no changes - just update display
+                    print(f"   Re-scan: {label} | {status.upper()} - {score:.2f}")
+                
+                # Update fruit statistics
+                fruit_name = label.split()[0] if len(label.split()) > 0 else 'Unknown'
+                if fruit_name in state.fruit_stats:
+                    state.fruit_stats[fruit_name][status] += 1
+                
+                last_label = label
         else:
-            state.rotten_count += 1
+            # No fruit detected - reset tracking
+            last_centroid = None
+            last_label = None
+            frames_since_last_classification = 0        
+        
+        # Send speed command to Arduino regularly (every 10 frames)
+        frames_since_last_speed_update += 1
+        if frames_since_last_speed_update >= max_frames_between_speed_updates:
+            frames_since_last_speed_update = 0
+            
+            if state.machine_running and state.arduino is not None:
+                if not state.arduino.is_connected():
+                    state.arduino.connect()
+                
+                if state.arduino.is_connected():
+                    try:
+                        # Determine servo position based on last classification
+                        # Only send servo commands for valid classifications (healthy or rotten)
+                        if state.last_classification == 'healthy':
+                            target_servo_pos = state.servo_pos_healthy
+                        elif state.last_classification == 'rotten':
+                            target_servo_pos = state.servo_pos_rotten
+                        else:
+                            # Unknown or error - skip servo command this time
+                            target_servo_pos = None
 
-        # Send command to Arduino hardware
-        if state.arduino is not None:
+                        if target_servo_pos is not None:
+                            state.arduino.send_command(
+                                target_speed=state.machine_speed,
+                                target_servo_pos=target_servo_pos,
+                                kp=state.pid_kp,
+                                ki=state.pid_ki,
+                                kd=state.pid_kd,
+                            )
+
+                            current_speed = state.arduino.read_current_speed()
+                            if current_speed:
+                                try:
+                                    state.last_current_speed = float(current_speed)
+                                except (ValueError, TypeError):
+                                    pass
+
+                    except Exception as e:
+                        print(f'Arduino communication error: {e}')
+        
+        # Send command to Arduino hardware (on classification)
+        if should_classify and state.arduino is not None:
             if not state.arduino.is_connected():
-                # Try to reconnect
                 state.arduino.connect()
             
             if state.arduino.is_connected():
                 try:
-                    # Determine servo position based on classification
-                    if status == 'healthy':
+                    # Only send servo commands for valid classifications (healthy or rotten)
+                    if state.last_classification == 'healthy':
                         target_servo_pos = state.servo_pos_healthy
-                    else:
+                    elif state.last_classification == 'rotten':
                         target_servo_pos = state.servo_pos_rotten
+                    else:
+                        # Unknown or error - skip servo command this time
+                        target_servo_pos = None
 
-                    # Send command: speed, servo_pos, Kp, Ki, Kd
-                    state.arduino.send_command(
-                        target_speed=state.machine_speed,
-                        target_servo_pos=target_servo_pos,
-                        kp=state.pid_kp,
-                        ki=state.pid_ki,
-                        kd=state.pid_kd,
-                    )
+                    if target_servo_pos is not None:
+                        state.arduino.send_command(
+                            target_speed=state.machine_speed,
+                            target_servo_pos=target_servo_pos,
+                            kp=state.pid_kp,
+                            ki=state.pid_ki,
+                            kd=state.pid_kd,
+                        )
 
-                    # Read feedback (current speed)
-                    current_speed = state.arduino.read_current_speed()
-                    if current_speed:
-                        try:
-                            state.last_current_speed = float(current_speed)
-                        except (ValueError, TypeError):
-                            pass
+                        current_speed = state.arduino.read_current_speed()
+                        if current_speed:
+                            try:
+                                state.last_current_speed = float(current_speed)
+                            except (ValueError, TypeError):
+                                pass
 
                 except Exception as e:
                     print(f'Arduino communication error: {e}')
+
+        if state.machine_running and should_classify:
+            save_log_fn(state.last_score, state.last_classification, state.machine_speed)
+
+        # Draw detection results on frame
+        if state.last_label is not None:
+            text = f'{state.last_label} | {state.last_classification.upper()} - {state.last_score:.2f}'
+            if state.last_classification == 'healthy':
+                bgr_color = (0, 200, 100)  # Bright green
             else:
-                print(f'Arduino not connected to {state.serial_port}')
-
-        if state.machine_running:
-            save_log_fn(score, status, state.machine_speed)
-
-        # Draw detection results on frame with better visualization
-        text = f'{label} | {status.upper()} - {score:.2f}'
-        if status == 'healthy':
-            color = (0, 255, 0)  # Green for healthy
-            bgr_color = (0, 200, 100)  # Brighter green
-        else:
-            color = (0, 0, 255)  # Red for rotten
-            bgr_color = (50, 50, 255)  # Brighter red
+                bgr_color = (50, 50, 255)  # Bright red
+            
+            if box is not None:
+                x, y, w, h = box
+                cv2.rectangle(frame, (x, y), (x + w, y + h), bgr_color, 3)
+                label_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.9, 2)[0]
+                cv2.rectangle(
+                    frame,
+                    (x, y - label_size[1] - 10),
+                    (x + label_size[0] + 10, y),
+                    bgr_color,
+                    -1
+                )
+                cv2.putText(
+                    frame,
+                    text,
+                    (x + 5, y - 5),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.9,
+                    (255, 255, 255),
+                    2
+                )
+            else:
+                cv2.putText(frame, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, bgr_color, 2)
         
-        if box is not None:
-            x, y, w, h = box
-            # Draw rectangle around fruit
-            cv2.rectangle(frame, (x, y), (x + w, y + h), bgr_color, 3)
-            # Draw label box at top of bounding box
-            label_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.9, 2)[0]
-            cv2.rectangle(
-                frame,
-                (x, y - label_size[1] - 10),
-                (x + label_size[0] + 10, y),
-                bgr_color,
-                -1
-            )
-            # Put text on label background
-            cv2.putText(
-                frame,
-                text,
-                (x + 5, y - 5),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.9,
-                (255, 255, 255),
-                2
-            )
-        else:
-            # If no box detected, show text at top left
-            cv2.putText(frame, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, bgr_color, 2)
+        # Log frame update every 30 frames (~1 second at 30fps)
+        if frame_count % 30 == 0:
+            print(f"📹 Frame update #{frame_count} - Stream running normally")
 
+        # PRIORITY 2: Update shared frame state with thread-safe lock
         with state.frame_lock:
             state.current_frame = frame
 

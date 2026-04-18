@@ -9,7 +9,7 @@ class AppState:
         self.camera = None
         self.current_frame = None
         self.machine_running = False
-        self.machine_speed = 6.0
+        self.machine_speed = 15.0
         self.score_threshold = 0.5
         self.last_score = 0.0
         self.last_classification = 'unknown'
@@ -54,7 +54,7 @@ class AppState:
         }
         
         # Model quality monitoring
-        self.predictions_per_status = {'healthy': 0, 'rotten': 0}
+        self.predictions_per_status = {'healthy': 0, 'rotten': 0, 'unknown': 0, 'error': 0}
 
 
 state = AppState()

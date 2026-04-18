@@ -279,4 +279,29 @@ class ApiService {
       throw Exception('Error getting serial port config: $e');
     }
   }
+
+  /// Set motor speed immediately
+  /// Endpoint: POST /motor/speed
+  /// Body: {"speed": 5.5}
+  Future<Map<String, dynamic>> setMotorSpeed(double speed) async {
+    try {
+      final body = {'speed': speed};
+
+      final response = await _httpClient
+          .post(
+            Uri.parse('$baseUrl/motor/speed'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      } else {
+        throw Exception('Failed to set motor speed. Status: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error setting motor speed: $e');
+    }
+  }
 }

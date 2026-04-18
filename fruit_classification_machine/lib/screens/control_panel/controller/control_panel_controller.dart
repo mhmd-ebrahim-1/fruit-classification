@@ -148,4 +148,17 @@ class ControlPanelController extends ChangeNotifier {
     await stopMachine();
     return _errorMessage.isEmpty ? null : _errorMessage;
   }
+
+  /// Set motor speed immediately without waiting for full parameter update
+  /// This sends the speed command directly to Arduino
+  Future<void> setMotorSpeedImmediate(double speed) async {
+    try {
+      await _apiService.setMotorSpeed(speed);
+      // Optionally fetch updated state
+      await fetchMachineState();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
 }

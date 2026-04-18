@@ -17,6 +17,7 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                     'GET /frame': 'Single camera frame as JPEG',
                     'GET /data': 'Get machine data and statistics',
                     'POST /control': 'Control machine (start/stop/update)',
+                    'POST /motor/speed': 'Set motor speed immediately',
                     'POST /settings': 'Update settings (speed, threshold)',
                     'GET /settings/serial-port': 'Get current serial port',
                     'POST /settings/serial-port': 'Update serial port',
@@ -369,3 +370,80 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                     'currentPort': state.serial_port,
                 }
             ), 500
+
+    @app.route('/motor/speed', methods=['POST'])
+    def set_motor_speed():
+        """
+        Set motor speed immediately without waiting for frame processing.
+        Endpoint: POST /motor/speed
+        Body: { "speed": 5.5 }
+        """
+        data = request.json or {}
+        speed = data.get('speed')
+
+        if speed is None:
+            return jsonify({'success': False, 'error': 'Speed parameter required'}), 400
+
+        try:
+            speed = float(speed)
+            state.machine_speed = speed
+
+            # Send command to Arduino immediately
+            if state.arduino is not None:
+                if not state.arduino.is_connected():
+                    state.arduino.connect()
+
+                if state.arduino.is_connected():
+                    try:
+                        # Determine servo position
+                        if state.last_classification == 'healthy':
+                            target_servo_pos = state.servo_pos_healthy
+                        else:
+                            target_servo_pos = state.servo_pos_rotten
+
+                        state.arduino.send_command(
+                            target_speed=speed,
+                            target_servo_pos=target_servo_pos,
+                            kp=state.pid_kp,
+                            ki=state.pid_ki,
+                            kd=state.pid_kd,
+                        )
+
+                        return jsonify(
+                            {
+                                'success': True,
+                                'message': f'Motor speed updated to {speed}',
+                                'currentSpeed': speed,
+                                'arduinoConnected': True,
+                            }
+                        )
+                    except Exception as e:
+                        return jsonify(
+                            {
+                                'success': False,
+                                'error': f'Failed to send command to Arduino: {str(e)}',
+                                'currentSpeed': speed,
+                                'arduinoConnected': False,
+                            }
+                        ), 500
+                else:
+                    return jsonify(
+                        {
+                            'success': False,
+                            'error': f'Arduino not connected on {state.serial_port}',
+                            'currentSpeed': speed,
+                            'arduinoConnected': False,
+                        }
+                    ), 500
+            else:
+                return jsonify(
+                    {
+                        'success': False,
+                        'error': 'Arduino service not initialized',
+                        'currentSpeed': speed,
+                        'arduinoConnected': False,
+                    }
+                ), 500
+
+        except ValueError:
+            return jsonify({'success': False, 'error': 'Speed must be a valid number'}), 400

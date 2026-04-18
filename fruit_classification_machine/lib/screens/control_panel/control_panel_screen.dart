@@ -19,7 +19,7 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> {
   @override
   void initState() {
     super.initState();
-    _speed = 6.0;
+    _speed = 10.0;
     _threshold = 0.5;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,12 +92,30 @@ class _ControlPanelScreenState extends State<ControlPanelScreen> {
     );
   }
 
+  Future<void> _onSpeedChanged(double value) async {
+    setState(() => _speed = value);
+
+    // Send speed update immediately to motor when slider changes
+    final machineController = context.read<ControlPanelController>();
+    try {
+      await machineController.setMotorSpeedImmediate(value);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Speed updated to ${value.toStringAsFixed(1)} cm/s'),
+          duration: const Duration(milliseconds: 800),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ControlPanelBody(
       speed: _speed,
       threshold: _threshold,
-      onSpeedChanged: (value) => setState(() => _speed = value),
+      onSpeedChanged: _onSpeedChanged,
       onThresholdChanged: (value) => setState(() => _threshold = value),
       onStart: _startMachine,
       onUpdate: _updateParameters,
