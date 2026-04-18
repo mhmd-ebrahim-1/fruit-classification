@@ -6,27 +6,33 @@ class SettingsBody extends StatelessWidget {
   const SettingsBody({
     super.key,
     required this.baseUrlController,
+    required this.serialPortController,
     required this.selectedRefreshInterval,
     required this.selectedThemeMode,
     required this.isTestingConnection,
+    required this.isSavingSerialPort,
     required this.onBaseUrlChanged,
     required this.onTestConnection,
     required this.onSaveBaseUrl,
     required this.onRefreshIntervalChanged,
     required this.onThemeModeChanged,
     required this.onClearData,
+    required this.onSaveSerialPort,
   });
 
   final TextEditingController baseUrlController;
+  final TextEditingController serialPortController;
   final int selectedRefreshInterval;
   final ThemeMode selectedThemeMode;
   final bool isTestingConnection;
+  final bool isSavingSerialPort;
   final VoidCallback onBaseUrlChanged;
   final VoidCallback onTestConnection;
   final VoidCallback onSaveBaseUrl;
   final ValueChanged<int> onRefreshIntervalChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final VoidCallback onClearData;
+  final VoidCallback onSaveSerialPort;
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +83,7 @@ class SettingsBody extends StatelessWidget {
                                                             >(Colors.white),
                                                       ),
                                                     )
-                                                  : const Icon(
-                                                      Icons.cloud_queue,
-                                                    ),
+                                                  : const Icon(Icons.cloud_queue),
                                               label: Text(
                                                 isTestingConnection
                                                     ? 'Testing...'
@@ -107,12 +111,8 @@ class SettingsBody extends StatelessWidget {
                                       Container(
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
-                                          color: Colors.blue.withValues(
-                                            alpha: 0.1,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
+                                          color: Colors.blue.withValues(alpha: 0.1),
+                                          borderRadius: BorderRadius.circular(8),
                                           border: Border.all(
                                             color: Colors.blue.withValues(
                                               alpha: 0.3,
@@ -144,10 +144,88 @@ class SettingsBody extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 24),
                                 SectionCard(
+                                  title: 'Serial Port Configuration',
+                                  child: Column(
+                                    children: [
+                                      CustomTextField(
+                                        label: 'Arduino Serial Port',
+                                        hint: 'e.g., /dev/ttyACM0 or COM3',
+                                        controller: serialPortController,
+                                        keyboardType: TextInputType.text,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      ElevatedButton.icon(
+                                        onPressed: isSavingSerialPort
+                                            ? null
+                                            : onSaveSerialPort,
+                                        icon: isSavingSerialPort
+                                            ? const SizedBox(
+                                                width: 16,
+                                                height: 16,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<Color>(
+                                                        Colors.white,
+                                                      ),
+                                                ),
+                                              )
+                                            : const Icon(Icons.save),
+                                        label: Text(
+                                          isSavingSerialPort
+                                              ? 'Updating...'
+                                              : 'Update Serial Port',
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.purple,
+                                          minimumSize: const Size(
+                                            double.infinity,
+                                            48,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Container(
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: Colors.purple.withValues(
+                                            alpha: 0.1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: Colors.purple.withValues(
+                                              alpha: 0.3,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.info,
+                                              color: Colors.purple,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Text(
+                                                'Default: /dev/ttyACM0 on Linux, COM3 on Windows',
+                                                style: TextStyle(
+                                                  color: Colors.purple[300],
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+                                SectionCard(
                                   title: 'Refresh Settings',
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       const Text(
                                         'Auto Refresh Interval',
@@ -164,21 +242,16 @@ class SettingsBody extends StatelessWidget {
                                         ),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFF2A2A2A),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
+                                          borderRadius: BorderRadius.circular(8),
                                           border: Border.all(
-                                            color:
-                                                Colors.grey[700] ?? Colors.grey,
+                                            color: Colors.grey[700] ?? Colors.grey,
                                           ),
                                         ),
                                         child: DropdownButton<int>(
                                           value: selectedRefreshInterval,
                                           isExpanded: true,
                                           underline: const SizedBox.shrink(),
-                                          dropdownColor: const Color(
-                                            0xFF1F1F1F,
-                                          ),
+                                          dropdownColor: const Color(0xFF1F1F1F),
                                           style: const TextStyle(
                                             color: Colors.white,
                                           ),
@@ -236,9 +309,7 @@ class SettingsBody extends StatelessWidget {
                                           color: Colors.orange.withValues(
                                             alpha: 0.1,
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
+                                          borderRadius: BorderRadius.circular(8),
                                           border: Border.all(
                                             color: Colors.orange.withValues(
                                               alpha: 0.3,
@@ -262,8 +333,7 @@ class SettingsBody extends StatelessWidget {
                                                     'Data Logs',
                                                     style: TextStyle(
                                                       color: Colors.orange,
-                                                      fontWeight:
-                                                          FontWeight.bold,
+                                                      fontWeight: FontWeight.bold,
                                                       fontSize: 12,
                                                     ),
                                                   ),
@@ -345,9 +415,9 @@ class SettingsBody extends StatelessWidget {
                                                 child: CircularProgressIndicator(
                                                   strokeWidth: 2,
                                                   valueColor:
-                                                      AlwaysStoppedAnimation<
-                                                        Color
-                                                      >(Colors.white),
+                                                      AlwaysStoppedAnimation<Color>(
+                                                        Colors.white,
+                                                      ),
                                                 ),
                                               )
                                             : const Icon(Icons.cloud_queue),
@@ -397,6 +467,78 @@ class SettingsBody extends StatelessWidget {
                                           'Make sure the IP address matches your machine\'s network address',
                                           style: TextStyle(
                                             color: Colors.blue[300],
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          SectionCard(
+                            title: 'Serial Port Configuration',
+                            child: Column(
+                              children: [
+                                CustomTextField(
+                                  label: 'Arduino Serial Port',
+                                  hint: 'e.g., /dev/ttyACM0 or COM3',
+                                  controller: serialPortController,
+                                  keyboardType: TextInputType.text,
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: isSavingSerialPort
+                                      ? null
+                                      : onSaveSerialPort,
+                                  icon: isSavingSerialPort
+                                      ? const SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  Colors.white,
+                                                ),
+                                          ),
+                                        )
+                                      : const Icon(Icons.save),
+                                  label: Text(
+                                    isSavingSerialPort
+                                        ? 'Updating...'
+                                        : 'Update Serial Port',
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.purple,
+                                    minimumSize: const Size(double.infinity, 48),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.purple.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: Colors.purple.withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.info,
+                                        color: Colors.purple,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Default: /dev/ttyACM0 on Linux, COM3 on Windows',
+                                          style: TextStyle(
+                                            color: Colors.purple[300],
                                             fontSize: 12,
                                           ),
                                         ),
@@ -487,9 +629,7 @@ class SettingsBody extends StatelessWidget {
                                     color: Colors.orange.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: Colors.orange.withValues(
-                                        alpha: 0.3,
-                                      ),
+                                      color: Colors.orange.withValues(alpha: 0.3),
                                     ),
                                   ),
                                   child: Row(
@@ -534,10 +674,7 @@ class SettingsBody extends StatelessWidget {
                                   label: const Text('Clear All Data'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.red[700],
-                                    minimumSize: const Size(
-                                      double.infinity,
-                                      48,
-                                    ),
+                                    minimumSize: const Size(double.infinity, 48),
                                   ),
                                 ),
                               ],

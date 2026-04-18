@@ -1,6 +1,7 @@
 """Server configuration constants."""
 
 from pathlib import Path
+import platform
 
 
 # Resolve paths from the repository root, not from the shell current directory.
@@ -11,3 +12,9 @@ DATASET_NORMAL_PATH = str(BASE_DIR / 'dataset&buildingModel' / 'data' / 'normal'
 CAMERA_ID = 0
 SCORE_THRESHOLD = 0.5
 DATABASE_PATH = str(BASE_DIR / 'fruit_logs.db')
+
+# Arduino serial port configuration
+# Default: /dev/ttyACM0 on Linux, COM3 on Windows
+SERIAL_PORT_DEFAULT = "/dev/ttyACM0" if platform.system() != "Windows" else "COM3"
+SERIAL_BAUDRATE = 115200
+SERIAL_TIMEOUT = 0.1

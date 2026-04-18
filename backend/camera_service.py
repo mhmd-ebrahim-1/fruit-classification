@@ -111,6 +111,42 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
         state.last_classification = status
         state.last_label = label
 
+        # Send command to Arduino hardware
+        if state.arduino is not None:
+            if not state.arduino.is_connected():
+                # Try to reconnect
+                state.arduino.connect()
+            
+            if state.arduino.is_connected():
+                try:
+                    # Determine servo position based on classification
+                    if status == 'good':
+                        target_servo_pos = state.servo_pos_normal
+                    else:
+                        target_servo_pos = state.servo_pos_abnormal
+
+                    # Send command: speed, servo_pos, Kp, Ki, Kd
+                    state.arduino.send_command(
+                        target_speed=state.machine_speed,
+                        target_servo_pos=target_servo_pos,
+                        kp=state.pid_kp,
+                        ki=state.pid_ki,
+                        kd=state.pid_kd,
+                    )
+
+                    # Read feedback (current speed)
+                    current_speed = state.arduino.read_current_speed()
+                    if current_speed:
+                        try:
+                            state.last_current_speed = float(current_speed)
+                        except (ValueError, TypeError):
+                            pass
+
+                except Exception as e:
+                    print(f'Arduino communication error: {e}')
+            else:
+                print(f'Arduino not connected to {state.serial_port}')
+
         if state.machine_running:
             save_log_fn(score, status, state.machine_speed)
 

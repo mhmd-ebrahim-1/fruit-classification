@@ -9,6 +9,7 @@ class SettingsService {
   static const String _scoreThresholdKey = 'score_threshold';
   static const String _machineSpeedKey = 'machine_speed';
   static const String _themeModeKey = 'theme_mode';
+  static const String _serialPortKey = 'serial_port';
 
   late SharedPreferences _prefs;
 
@@ -64,6 +65,16 @@ class SettingsService {
   /// Set machine speed
   Future<bool> setMachineSpeed(double speed) async {
     return await _prefs.setDouble(_machineSpeedKey, speed);
+  }
+
+  /// Get serial port
+  String getSerialPort() {
+    return _prefs.getString(_serialPortKey) ?? '/dev/ttyACM0';
+  }
+
+  /// Set serial port
+  Future<bool> setSerialPort(String port) async {
+    return await _prefs.setString(_serialPortKey, port);
   }
 
   /// Reset all settings to defaults

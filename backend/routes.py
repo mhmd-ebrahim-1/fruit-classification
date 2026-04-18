@@ -18,6 +18,14 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                     'GET /data': 'Get machine data and statistics',
                     'POST /control': 'Control machine (start/stop/update)',
                     'POST /settings': 'Update settings (speed, threshold)',
+                    'GET /settings/serial-port': 'Get current serial port',
+                    'POST /settings/serial-port': 'Update serial port',
+                    'GET /settings/pid': 'Get PID parameters',
+                    'POST /settings/pid': 'Update PID parameters',
+                    'GET /settings/servo': 'Get servo positions',
+                    'POST /settings/servo': 'Update servo positions',
+                    'GET /arduino/ports': 'List available serial ports',
+                    'POST /arduino/test': 'Test Arduino connection',
                     'GET /logs': 'Get classification logs',
                     'DELETE /logs': 'Clear all logs',
                     'GET /health': 'Check server health',
@@ -77,6 +85,17 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
                 'status': 'running' if state.machine_running else 'stopped',
                 'machineSpeed': state.machine_speed,
                 'scoreThreshold': state.score_threshold,
+                'serialPort': state.serial_port,
+                'currentSpeed': state.last_current_speed,
+                'pid': {
+                    'kp': state.pid_kp,
+                    'ki': state.pid_ki,
+                    'kd': state.pid_kd,
+                },
+                'servo': {
+                    'normalPosition': state.servo_pos_normal,
+                    'abnormalPosition': state.servo_pos_abnormal,
+                },
                 'stats': {
                     'totalFruits': total,
                     'goodFruits': good_count,
@@ -136,6 +155,109 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
             }
         )
 
+    @app.route('/settings/serial-port', methods=['GET'])
+    def get_serial_port():
+        """Get current serial port configuration."""
+        return jsonify(
+            {
+                'serialPort': state.serial_port,
+                'isConnected': state.arduino is not None and state.arduino.is_connected(),
+            }
+        )
+
+    @app.route('/settings/serial-port', methods=['POST'])
+    def set_serial_port():
+        """Update serial port and reconnect Arduino."""
+        data = request.json or {}
+        new_port = data.get('serialPort', '').strip()
+
+        if not new_port:
+            return jsonify({'success': False, 'error': 'Serial port cannot be empty'}), 400
+
+        # Update state
+        state.serial_port = new_port
+
+        # Try to connect Arduino to new port
+        if state.arduino is not None:
+            connected = state.arduino.change_port(new_port)
+            message = f'Connected to {new_port}' if connected else f'Failed to connect to {new_port}'
+            return jsonify(
+                {
+                    'success': connected,
+                    'message': message,
+                    'serialPort': state.serial_port,
+                    'isConnected': connected,
+                }
+            )
+
+        return jsonify(
+            {
+                'success': True,
+                'message': f'Serial port updated to {new_port}',
+                'serialPort': state.serial_port,
+            }
+        )
+
+    @app.route('/settings/pid', methods=['GET'])
+    def get_pid_settings():
+        """Get current PID parameters."""
+        return jsonify(
+            {
+                'kp': state.pid_kp,
+                'ki': state.pid_ki,
+                'kd': state.pid_kd,
+            }
+        )
+
+    @app.route('/settings/pid', methods=['POST'])
+    def set_pid_settings():
+        """Update PID parameters."""
+        data = request.json or {}
+
+        if 'kp' in data:
+            state.pid_kp = float(data['kp'])
+        if 'ki' in data:
+            state.pid_ki = float(data['ki'])
+        if 'kd' in data:
+            state.pid_kd = float(data['kd'])
+
+        return jsonify(
+            {
+                'success': True,
+                'kp': state.pid_kp,
+                'ki': state.pid_ki,
+                'kd': state.pid_kd,
+            }
+        )
+
+    @app.route('/settings/servo', methods=['GET'])
+    def get_servo_settings():
+        """Get servo positions."""
+        return jsonify(
+            {
+                'normalPosition': state.servo_pos_normal,
+                'abnormalPosition': state.servo_pos_abnormal,
+            }
+        )
+
+    @app.route('/settings/servo', methods=['POST'])
+    def set_servo_settings():
+        """Update servo positions."""
+        data = request.json or {}
+
+        if 'normalPosition' in data:
+            state.servo_pos_normal = int(data['normalPosition'])
+        if 'abnormalPosition' in data:
+            state.servo_pos_abnormal = int(data['abnormalPosition'])
+
+        return jsonify(
+            {
+                'success': True,
+                'normalPosition': state.servo_pos_normal,
+                'abnormalPosition': state.servo_pos_abnormal,
+            }
+        )
+
     @app.route('/logs', methods=['GET'])
     def get_all_logs():
         limit = request.args.get('limit', 100, type=int)
@@ -149,11 +271,93 @@ def register_routes(app, state, generate_frames_fn, get_logs_fn, clear_logs_fn):
 
     @app.route('/health', methods=['GET'])
     def health_check():
+        arduino_connected = state.arduino is not None and state.arduino.is_connected()
         return jsonify(
             {
                 'status': 'healthy',
                 'camera': state.camera is not None and state.camera.isOpened(),
                 'model': state.model is not None,
                 'machine_running': state.machine_running,
+                'arduino': arduino_connected,
+                'arduinoPort': state.serial_port,
+                'serialPort': state.serial_port,
             }
         )
+
+    @app.route('/arduino/test', methods=['POST'])
+    def test_arduino():
+        """Test Arduino connection and connectivity."""
+        if state.arduino is None:
+            return jsonify(
+                {
+                    'success': False,
+                    'error': 'Arduino service not initialized',
+                }
+            ), 500
+
+        try:
+            # Try to connect
+            connected = state.arduino.connect()
+
+            if connected:
+                # Try to send a test command
+                state.arduino.send_command(
+                    target_speed=0,
+                    target_servo_pos=90,
+                    kp=state.pid_kp,
+                    ki=state.pid_ki,
+                    kd=state.pid_kd,
+                )
+
+                return jsonify(
+                    {
+                        'success': True,
+                        'message': f'Arduino connected and responding on {state.serial_port}',
+                        'port': state.serial_port,
+                    }
+                )
+            else:
+                return jsonify(
+                    {
+                        'success': False,
+                        'error': f'Failed to connect to Arduino on {state.serial_port}',
+                        'port': state.serial_port,
+                    }
+                ), 500
+
+        except Exception as e:
+            return jsonify(
+                {
+                    'success': False,
+                    'error': str(e),
+                    'port': state.serial_port,
+                }
+            ), 500
+
+    @app.route('/arduino/ports', methods=['GET'])
+    def list_arduino_ports():
+        """List available serial ports."""
+        try:
+            import serial.tools.list_ports
+
+            ports = serial.tools.list_ports.comports()
+            available_ports = [
+                {'port': p.device, 'description': p.description, 'manufacturer': p.manufacturer}
+                for p in ports
+            ]
+
+            return jsonify(
+                {
+                    'success': True,
+                    'ports': available_ports,
+                    'currentPort': state.serial_port,
+                }
+            )
+        except Exception as e:
+            return jsonify(
+                {
+                    'success': False,
+                    'error': str(e),
+                    'currentPort': state.serial_port,
+                }
+            ), 500

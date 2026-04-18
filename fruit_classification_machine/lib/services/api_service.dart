@@ -200,11 +200,7 @@ class ApiService {
 
   /// Stop the machine
   Future<Map<String, dynamic>> stopMachine() async {
-    return await sendControlCommand(
-      command: 'stop',
-      speed: 0.0,
-      threshold: 0.0,
-    );
+    return await sendControlCommand(command: 'stop', speed: 0.0, threshold: 0.0);
   }
 
   /// Update machine parameters
@@ -235,5 +231,52 @@ class ApiService {
   Future<bool> testConnection() async {
     final error = await testConnectionError();
     return error == null;
+  }
+
+  /// Update serial port on the backend
+  /// Endpoint: POST /settings/serial-port
+  /// Body: {"serialPort": "/dev/ttyACM0"}
+  Future<Map<String, dynamic>> updateSerialPort(String port) async {
+    try {
+      final body = {'serialPort': port};
+
+      final response = await _httpClient
+          .post(
+            Uri.parse('$baseUrl/settings/serial-port'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      } else {
+        throw Exception(
+          'Failed to update serial port. Status: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error updating serial port: $e');
+    }
+  }
+
+  /// Get current serial port configuration
+  /// Endpoint: GET /settings/serial-port
+  Future<Map<String, dynamic>> getSerialPortConfig() async {
+    try {
+      final response = await _httpClient
+          .get(Uri.parse('$baseUrl/settings/serial-port'))
+          .timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body) as Map<String, dynamic>;
+      } else {
+        throw Exception(
+          'Failed to get serial port config. Status: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error getting serial port config: $e');
+    }
   }
 }

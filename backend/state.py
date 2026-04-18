@@ -17,6 +17,18 @@ class AppState:
         self.good_class_index = 1
         self.camera_id = None
         self.frame_lock = threading.Lock()
+        
+        # Arduino serial port management
+        self.arduino = None
+        self.serial_port = "/dev/ttyACM0"  # Default serial port
+        self.last_current_speed = 0.0
+        
+        # PID and motor parameters
+        self.pid_kp = 0.3
+        self.pid_ki = 0.001
+        self.pid_kd = 0.002
+        self.servo_pos_normal = 42      # Servo position for normal fruit
+        self.servo_pos_abnormal = 148   # Servo position for abnormal fruit
 
 
 state = AppState()

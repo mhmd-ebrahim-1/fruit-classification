@@ -26,6 +26,7 @@ class SettingsController extends ChangeNotifier {
   int _refreshInterval = 2;
   double _scoreThreshold = 0.5;
   double _machineSpeed = 6.0;
+  String _serialPort = '/dev/ttyACM0';
 
   SettingsController() {
     _initializeSync();
@@ -65,6 +66,13 @@ class SettingsController extends ChangeNotifier {
       _initializeSync();
     }
     return _machineSpeed;
+  }
+
+  String get serialPort {
+    if (!_isInitialized) {
+      _initializeSync();
+    }
+    return _serialPort;
   }
 
   bool get isInitialized => _isInitialized;
@@ -107,6 +115,7 @@ class SettingsController extends ChangeNotifier {
     _refreshInterval = _settingsService!.getRefreshInterval();
     _scoreThreshold = _settingsService!.getScoreThreshold();
     _machineSpeed = _settingsService!.getMachineSpeed();
+    _serialPort = _settingsService!.getSerialPort();
 
     // Keep ApiService in sync with persisted settings at app startup.
     ApiService().setBaseUrl(_baseUrl);
@@ -193,5 +202,18 @@ class SettingsController extends ChangeNotifier {
     await _ensureInitialized();
     await _settingsService!.resetToDefaults();
     _loadSettings();
+  }
+
+  /// Update serial port
+  Future<bool> updateSerialPort(String newPort) async {
+    await _ensureInitialized();
+    final success = await _settingsService!.setSerialPort(newPort);
+    if (success) {
+      _serialPort = newPort;
+      notifyListeners();
+      // Send update to backend
+      await ApiService().updateSerialPort(newPort);
+    }
+    return success;
   }
 }
