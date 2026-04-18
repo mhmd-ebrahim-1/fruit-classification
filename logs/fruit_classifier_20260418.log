@@ -1,0 +1,8 @@
+2026-04-18 03:05:14 - FruitClassifier - INFO - ✓ Camera service started
+2026-04-18 03:05:14 - FruitClassifier - INFO - ✓ Classification service initialized
+2026-04-18 03:05:14 - FruitClassifier - WARNING - ⚠ Arduino not connected (running in simulation mode)
+2026-04-18 03:05:14 - FruitClassifier - INFO - ✓ Database initialized
+2026-04-18 03:53:13 - FruitClassifier - INFO - ✓ Camera service started
+2026-04-18 03:53:14 - FruitClassifier - INFO - ✓ Classification service initialized
+2026-04-18 03:53:16 - FruitClassifier - INFO - ✓ Arduino service started
+2026-04-18 03:53:16 - FruitClassifier - INFO - ✓ Database initialized
