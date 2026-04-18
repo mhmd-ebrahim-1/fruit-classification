@@ -138,15 +138,15 @@ class StatisticsBody extends StatelessWidget {
                                                             color: const Color(
                                                               0xFF059669,
                                                             ),
-                                                            value: stats
-                                                                .goodPercentage,
+                                                            value:
+                                                                stats.healthyPercentage,
                                                             title:
                                                                 '${stats.healthyPercentage.toStringAsFixed(1)}%\n${stats.healthyFruits}',
                                                             radius: 56,
                                                             titleStyle:
                                                                 const TextStyle(
-                                                                  color: Colors
-                                                                      .white,
+                                                                  color:
+                                                                      Colors.white,
                                                                   fontSize: 12,
                                                                   fontWeight:
                                                                       FontWeight
@@ -157,15 +157,15 @@ class StatisticsBody extends StatelessWidget {
                                                             color: const Color(
                                                               0xFFDC2626,
                                                             ),
-                                                            value: stats
-                                                                .badPercentage,
+                                                            value:
+                                                                stats.rottenPercentage,
                                                             title:
                                                                 '${stats.rottenPercentage.toStringAsFixed(1)}%\n${stats.rottenFruits}',
                                                             radius: 56,
                                                             titleStyle:
                                                                 const TextStyle(
-                                                                  color: Colors
-                                                                      .white,
+                                                                  color:
+                                                                      Colors.white,
                                                                   fontSize: 12,
                                                                   fontWeight:
                                                                       FontWeight
@@ -179,20 +179,15 @@ class StatisticsBody extends StatelessWidget {
                                                   const SizedBox(height: 12),
                                                   Row(
                                                     mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
+                                                        MainAxisAlignment.center,
                                                     children: const [
                                                       _LegendDot(
-                                                        color: Color(
-                                                          0xFF059669,
-                                                        ),
+                                                        color: Color(0xFF059669),
                                                         label: 'Good',
                                                       ),
                                                       SizedBox(width: 16),
                                                       _LegendDot(
-                                                        color: Color(
-                                                          0xFFDC2626,
-                                                        ),
+                                                        color: Color(0xFFDC2626),
                                                         label: 'Bad',
                                                       ),
                                                     ],
@@ -238,8 +233,7 @@ class StatisticsBody extends StatelessWidget {
                                             const SizedBox(height: 12),
                                             _statRow(
                                               'Average Confidence Score:',
-                                              stats.averageScore
-                                                  .toStringAsFixed(4),
+                                              stats.averageScore.toStringAsFixed(4),
                                               Colors.blue,
                                             ),
                                           ],
@@ -262,9 +256,7 @@ class StatisticsBody extends StatelessWidget {
                                               centerSpaceRadius: 44,
                                               sections: [
                                                 PieChartSectionData(
-                                                  color: const Color(
-                                                    0xFF059669,
-                                                  ),
+                                                  color: const Color(0xFF059669),
                                                   value: stats.healthyPercentage,
                                                   title:
                                                       '${stats.healthyPercentage.toStringAsFixed(1)}%\n${stats.healthyFruits}',
@@ -276,9 +268,7 @@ class StatisticsBody extends StatelessWidget {
                                                   ),
                                                 ),
                                                 PieChartSectionData(
-                                                  color: const Color(
-                                                    0xFFDC2626,
-                                                  ),
+                                                  color: const Color(0xFFDC2626),
                                                   value: stats.rottenPercentage,
                                                   title:
                                                       '${stats.rottenPercentage.toStringAsFixed(1)}%\n${stats.rottenFruits}',
@@ -318,9 +308,7 @@ class StatisticsBody extends StatelessWidget {
                                     child: Center(
                                       child: Text(
                                         'No data available for selected time range',
-                                        style: TextStyle(
-                                          color: Colors.grey[400],
-                                        ),
+                                        style: TextStyle(color: Colors.grey[400]),
                                       ),
                                     ),
                                   ),
@@ -386,8 +374,7 @@ class StatisticsBody extends StatelessWidget {
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: logs.length > 10 ? 10 : logs.length,
-                              itemBuilder: (context, index) =>
-                                  _logItem(logs[index]),
+                              itemBuilder: (context, index) => _logItem(logs[index]),
                             ),
                           );
                         },
@@ -442,20 +429,14 @@ class StatisticsBody extends StatelessWidget {
         Text(label, style: TextStyle(color: Colors.grey[400], fontSize: 14)),
         Text(
           value,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
+          style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ],
     );
   }
 
   Widget _logItem(FruitLog log) {
-    final color = log.status.toLowerCase() == 'good'
-        ? Colors.green
-        : Colors.red;
+    final color = log.status.toLowerCase() == 'good' ? Colors.green : Colors.red;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -468,9 +449,7 @@ class StatisticsBody extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            log.status.toLowerCase() == 'good'
-                ? Icons.check_circle
-                : Icons.cancel,
+            log.status.toLowerCase() == 'good' ? Icons.check_circle : Icons.cancel,
             color: color,
             size: 20,
           ),

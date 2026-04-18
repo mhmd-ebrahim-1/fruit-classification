@@ -71,9 +71,7 @@ class DashboardBody extends StatelessWidget {
                                 ),
                                 StatisticCard(
                                   label: 'Machine Speed',
-                                  value: machine.currentSpeed.toStringAsFixed(
-                                    1,
-                                  ),
+                                  value: machine.currentSpeed.toStringAsFixed(1),
                                   icon: Icons.speed,
                                   iconColor: Colors.orange[300],
                                 ),
@@ -85,9 +83,7 @@ class DashboardBody extends StatelessWidget {
                               child: Column(
                                 children: [
                                   StatusIndicator(
-                                    label: machine.isRunning
-                                        ? 'Running'
-                                        : 'Stopped',
+                                    label: machine.isRunning ? 'Running' : 'Stopped',
                                     isActive: machine.isRunning,
                                     activeColor: Colors.green,
                                     inactiveColor: Colors.red,
@@ -98,8 +94,7 @@ class DashboardBody extends StatelessWidget {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             'Current Score',
@@ -110,8 +105,7 @@ class DashboardBody extends StatelessWidget {
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            machine.currentScore
-                                                .toStringAsFixed(3),
+                                            machine.currentScore.toStringAsFixed(3),
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 18,
@@ -121,8 +115,7 @@ class DashboardBody extends StatelessWidget {
                                         ],
                                       ),
                                       Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             'Last Classification',
@@ -141,8 +134,7 @@ class DashboardBody extends StatelessWidget {
                                               color: statusColorResolver(
                                                 machine.lastClassification,
                                               ).withValues(alpha: 0.2),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
+                                              borderRadius: BorderRadius.circular(4),
                                             ),
                                             child: Text(
                                               machine.lastClassification
@@ -195,39 +187,34 @@ class DashboardBody extends StatelessWidget {
                                                       sections: [
                                                         PieChartSectionData(
                                                           color: const Color(
-                                                            0xFF22C55E,
+                                                            0xFF059669,
                                                           ),
-                                                          value: stats
-                                                              .goodPercentage,
+                                                          value:
+                                                              stats.healthyPercentage,
                                                           title:
                                                               '${stats.healthyPercentage.toStringAsFixed(1)}%',
                                                           radius: 56,
                                                           titleStyle:
                                                               const TextStyle(
-                                                                color: Colors
-                                                                    .white,
+                                                                color: Colors.white,
                                                                 fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
+                                                                    FontWeight.w700,
                                                                 fontSize: 12,
                                                               ),
                                                         ),
                                                         PieChartSectionData(
                                                           color: const Color(
-                                                            0xFFF97316,
+                                                            0xFFDC2626,
                                                           ),
-                                                          value: stats
-                                                              .badPercentage,
+                                                          value: stats.rottenPercentage,
                                                           title:
                                                               '${stats.rottenPercentage.toStringAsFixed(1)}%',
                                                           radius: 56,
                                                           titleStyle:
                                                               const TextStyle(
-                                                                color: Colors
-                                                                    .white,
+                                                                color: Colors.white,
                                                                 fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
+                                                                    FontWeight.w700,
                                                                 fontSize: 12,
                                                               ),
                                                         ),
@@ -292,9 +279,7 @@ class DashboardBody extends StatelessWidget {
                                           const SizedBox(height: 8),
                                           _summaryRow(
                                             'Average Score:',
-                                            stats.averageScore.toStringAsFixed(
-                                              3,
-                                            ),
+                                            stats.averageScore.toStringAsFixed(3),
                                             Colors.blue,
                                           ),
                                         ],
@@ -346,8 +331,7 @@ class DashboardBody extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 12),
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.center,
                                         children: const [
                                           _LegendDot(
                                             color: Color(0xFF22C55E),

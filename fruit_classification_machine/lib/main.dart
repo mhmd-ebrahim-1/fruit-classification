@@ -45,8 +45,8 @@ class FruitClassificationApp extends StatelessWidget {
             useMaterial3: true,
             brightness: Brightness.light,
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF059669),  // Healthy Green
-              secondary: Color(0xFFDC2626),  // Rotten Red
+              primary: Color(0xFF059669), // Healthy Green
+              secondary: Color(0xFFDC2626), // Rotten Red
               tertiary: Color(0xFF0284C7),
               surface: Color(0xFFF8FAFC),
               onSurface: Color(0xFF0F172A),
@@ -95,10 +95,7 @@ class FruitClassificationApp extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 textStyle: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -121,8 +118,8 @@ class FruitClassificationApp extends StatelessWidget {
             useMaterial3: true,
             brightness: Brightness.dark,
             colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF10B981),  // Healthy Green (Lighter for dark mode)
-              secondary: Color(0xFFF87171),  // Rotten Red (Lighter for dark mode)
+              primary: Color(0xFF10B981), // Healthy Green (Lighter for dark mode)
+              secondary: Color(0xFFF87171), // Rotten Red (Lighter for dark mode)
               tertiary: Color(0xFF38BDF8),
               surface: Color(0xFF121A2B),
               onSurface: Color(0xFFE2E8F0),
@@ -171,10 +168,7 @@ class FruitClassificationApp extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 textStyle: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
@@ -271,21 +265,13 @@ class _HomePageState extends State<HomePage> {
     final headerOverlay = isDark
         ? const [Color(0x1A2DD4BF), Color(0x12FB923C)]
         : const [Color(0x220D9488), Color(0x22FB923C)];
-    final headerBorder = isDark
-        ? const Color(0xFF2A3754)
-        : const Color(0xFFBFD7F2);
-    final subtitleColor = isDark
-        ? Colors.blueGrey[200]!
-        : const Color(0xFF475569);
-    final navShellColor = isDark
-        ? const Color(0xD9162237)
-        : const Color(0xEEF8FAFF);
+    final headerBorder = isDark ? const Color(0xFF2A3754) : const Color(0xFFBFD7F2);
+    final subtitleColor = isDark ? Colors.blueGrey[200]! : const Color(0xFF475569);
+    final navShellColor = isDark ? const Color(0xD9162237) : const Color(0xEEF8FAFF);
     final navBorderColor = isDark
         ? const Color(0xFF2A3754)
         : const Color(0xFFD1E5FF);
-    final navShadow = isDark
-        ? const Color(0x4A030712)
-        : const Color(0x240F172A);
+    final navShadow = isDark ? const Color(0x4A030712) : const Color(0x240F172A);
 
     return Scaffold(
       body: Container(
@@ -352,11 +338,7 @@ class _HomePageState extends State<HomePage> {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: navBorderColor),
           boxShadow: [
-            BoxShadow(
-              color: navShadow,
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
+            BoxShadow(color: navShadow, blurRadius: 18, offset: const Offset(0, 8)),
           ],
         ),
         child: NavigationBar(
@@ -369,19 +351,10 @@ class _HomePageState extends State<HomePage> {
           },
           destinations: const [
             NavigationDestination(icon: Icon(Icons.videocam), label: 'Camera'),
-            NavigationDestination(
-              icon: Icon(Icons.dashboard),
-              label: 'Dashboard',
-            ),
+            NavigationDestination(icon: Icon(Icons.dashboard), label: 'Dashboard'),
             NavigationDestination(icon: Icon(Icons.tune), label: 'Control'),
-            NavigationDestination(
-              icon: Icon(Icons.bar_chart),
-              label: 'Statistics',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
+            NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Statistics'),
+            NavigationDestination(icon: Icon(Icons.settings), label: 'Settings'),
           ],
         ),
       ),

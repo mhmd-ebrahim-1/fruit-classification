@@ -32,8 +32,7 @@ class StatisticsController extends ChangeNotifier {
         .where((log) => log.status.toLowerCase() == 'healthy')
         .length;
     final rotten = total - healthy;
-    final avg =
-        sourceLogs.map((log) => log.score).reduce((a, b) => a + b) / total;
+    final avg = sourceLogs.map((log) => log.score).reduce((a, b) => a + b) / total;
 
     _statistics = Statistics(
       totalFruits: total,
@@ -92,10 +91,7 @@ class StatisticsController extends ChangeNotifier {
       return;
     }
 
-    await Future.wait([
-      loadStatisticsFromHours(hours),
-      loadLogsFromHours(hours),
-    ]);
+    await Future.wait([loadStatisticsFromHours(hours), loadLogsFromHours(hours)]);
   }
 
   /// Add a new fruit log
@@ -125,9 +121,7 @@ class StatisticsController extends ChangeNotifier {
 
   /// Delete logs older than specific date
   Future<void> deleteLogsOlderThan(DateTime date) async {
-    _fruitLogs = _fruitLogs
-        .where((log) => log.timestamp.isAfter(date))
-        .toList();
+    _fruitLogs = _fruitLogs.where((log) => log.timestamp.isAfter(date)).toList();
     _recalculateStats(_fruitLogs);
     notifyListeners();
   }

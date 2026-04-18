@@ -12,7 +12,9 @@ class Statistics {
     required this.healthyFruits,
     required this.rottenFruits,
     required this.averageScore,
-  }) : healthyPercentage = totalFruits == 0 ? 0 : (healthyFruits / totalFruits) * 100,
+  }) : healthyPercentage = totalFruits == 0
+           ? 0
+           : (healthyFruits / totalFruits) * 100,
        rottenPercentage = totalFruits == 0 ? 0 : (rottenFruits / totalFruits) * 100;
 
   /// Create empty Statistics
