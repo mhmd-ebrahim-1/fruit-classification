@@ -20,16 +20,16 @@ class StatisticCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final labelColor = isDark ? Colors.blueGrey[200] : const Color(0xFF475569);
+    final labelColor = isDark ? Colors.blue[200] : const Color(0xFF475569);
     final cardStart =
         backgroundColor ??
-        (isDark ? const Color(0xFF1A2842) : const Color(0xFFE0F2FE));
-    final cardEnd = isDark ? const Color(0xFF111C30) : const Color(0xFFF8FAFC);
+        (isDark ? const Color(0xFF1F3349) : const Color(0xFFEEF7FF));
+    final cardEnd = isDark ? const Color(0xFF141E2E) : const Color(0xFFFAFCFE);
     final borderColor = isDark
-        ? const Color(0xFF31435F)
-        : const Color(0xFFC7DBF5);
+        ? const Color(0xFF3B5D7D)
+        : const Color(0xFFBFDDF0);
     final valueColor = isDark
-        ? const Color(0xFFF8FAFC)
+        ? const Color(0xFFF0F5FD)
         : const Color(0xFF0F172A);
 
     return Container(
@@ -111,14 +111,14 @@ class SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardStart = isDark
-        ? const Color(0xFF152139)
-        : const Color(0xFFE6F4FF);
-    final cardEnd = isDark ? const Color(0xFF0E1728) : const Color(0xFFF8FAFC);
+        ? const Color(0xFF1A2F48)
+        : const Color(0xFFEEF7FF);
+    final cardEnd = isDark ? const Color(0xFF0F1F35) : const Color(0xFFFAFCFE);
     final borderColor = isDark
-        ? const Color(0xFF2E415E)
-        : const Color(0xFFD2E6FD);
+        ? const Color(0xFF3B5A7D)
+        : const Color(0xFFBFD9F0);
     final titleColor = isDark
-        ? const Color(0xFFE2E8F0)
+        ? const Color(0xFFE0E8F5)
         : const Color(0xFF0F172A);
 
     return Container(
@@ -214,30 +214,32 @@ class StatusIndicator extends StatelessWidget {
 class FruitStatusWidget extends StatelessWidget {
   final String status; // 'healthy', 'rotten', or 'unknown'
   final double score;
+  final String fruitLabel; // Full label like 'Apple Healthy'
 
   const FruitStatusWidget({
     super.key,
     required this.status,
     required this.score,
+    this.fruitLabel = 'Unknown',
   });
 
   Color _getStatusColor() {
     switch (status.toLowerCase()) {
       case 'healthy':
-        return Colors.green;
+        return const Color(0xFF10B981); // Emerald green
       case 'rotten':
-        return Colors.red;
+        return const Color(0xFFF87171); // Rose red
       default:
-        return Colors.orange;
+        return const Color(0xFFFBBF24); // Amber
     }
   }
 
   IconData _getStatusIcon() {
     switch (status.toLowerCase()) {
       case 'healthy':
-        return Icons.check_circle;
+        return Icons.favorite;
       case 'rotten':
-        return Icons.cancel;
+        return Icons.warning_rounded;
       default:
         return Icons.help;
     }
@@ -246,34 +248,77 @@ class FruitStatusWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scoreColor = isDark ? Colors.white70 : const Color(0xFF475569);
-
     final color = _getStatusColor();
     final icon = _getStatusIcon();
+    
+    // Extract fruit name from label (e.g., "Apple Healthy" -> "Apple")
+    final fruitName = fruitLabel.split(' ').first;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color, width: 2),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.15),
+            color.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color, width: 2.5),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.2),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 48),
-          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 44),
+          ),
+          const SizedBox(height: 16),
           Text(
-            status.toUpperCase(),
+            fruitName,
             style: TextStyle(
-              color: color,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              status.toUpperCase(),
+              style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
-            'Score: ${score.toStringAsFixed(2)}',
-            style: TextStyle(color: scoreColor, fontSize: 14),
+            'Confidence: ${(score * 100).toStringAsFixed(1)}%',
+            style: TextStyle(
+              color: isDark ? Colors.grey[300] : const Color(0xFF64748B),
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),

@@ -41,14 +41,14 @@ class LiveCameraBody extends StatelessWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF17243C), Color(0xFF0F172A)],
+                        colors: [Color(0xFF1E3A5F), Color(0xFF0F1F3C)],
                       ),
                       borderRadius: BorderRadius.circular(cardRadius),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      border: Border.all(color: const Color(0xFF3B82F6)),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x2A000000),
-                          blurRadius: 14,
+                          color: Color(0x3B000000),
+                          blurRadius: 16,
                           offset: Offset(0, 8),
                         ),
                       ],
@@ -61,13 +61,13 @@ class LiveCameraBody extends StatelessWidget {
                             children: [
                               const Icon(
                                 Icons.videocam_rounded,
-                                color: Color(0xFF67E8F9),
+                                color: Color(0xFF60A5FA),
                               ),
                               const SizedBox(width: 8),
                               const Text(
                                 'Live Camera Feed',
                                 style: TextStyle(
-                                  color: Color(0xFFE2E8F0),
+                                  color: Color(0xFFE0E7FF),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -119,8 +119,8 @@ class LiveCameraBody extends StatelessWidget {
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        Color(0xFF1E293B),
-                                        Color(0xFF0F172A),
+                                        Color(0xFF1A2844),
+                                        Color(0xFF0D1628),
                                       ],
                                     ),
                                   ),
@@ -177,6 +177,7 @@ class LiveCameraBody extends StatelessWidget {
                             FruitStatusWidget(
                               status: machine.lastClassification,
                               score: machine.currentScore,
+                              fruitLabel: machine.lastLabel,
                             ),
                             const SizedBox(height: 16),
                             SectionCard(

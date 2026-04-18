@@ -160,12 +160,41 @@ def capture_frames(state, classify_fruit_fn, save_log_fn, init_camera_fn) -> Non
         if state.machine_running:
             save_log_fn(score, status, state.machine_speed)
 
+        # Draw detection results on frame with better visualization
         text = f'{label} | {status.upper()} - {score:.2f}'
-        color = (0, 255, 0) if status == 'healthy' else (0, 0, 255)
+        if status == 'healthy':
+            color = (0, 255, 0)  # Green for healthy
+            bgr_color = (0, 200, 100)  # Brighter green
+        else:
+            color = (0, 0, 255)  # Red for rotten
+            bgr_color = (50, 50, 255)  # Brighter red
+        
         if box is not None:
             x, y, w, h = box
-            cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
-        cv2.putText(frame, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, color, 2)
+            # Draw rectangle around fruit
+            cv2.rectangle(frame, (x, y), (x + w, y + h), bgr_color, 3)
+            # Draw label box at top of bounding box
+            label_size = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.9, 2)[0]
+            cv2.rectangle(
+                frame,
+                (x, y - label_size[1] - 10),
+                (x + label_size[0] + 10, y),
+                bgr_color,
+                -1
+            )
+            # Put text on label background
+            cv2.putText(
+                frame,
+                text,
+                (x + 5, y - 5),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.9,
+                (255, 255, 255),
+                2
+            )
+        else:
+            # If no box detected, show text at top left
+            cv2.putText(frame, text, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, bgr_color, 2)
 
         with state.frame_lock:
             state.current_frame = frame

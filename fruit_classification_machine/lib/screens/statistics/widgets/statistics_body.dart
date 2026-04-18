@@ -138,8 +138,8 @@ class StatisticsBody extends StatelessWidget {
                                                             color: const Color(
                                                               0xFF059669,
                                                             ),
-                                                            value:
-                                                                stats.healthyPercentage,
+                                                            value: stats
+                                                                .healthyPercentage,
                                                             title:
                                                                 '${stats.healthyPercentage.toStringAsFixed(1)}%\n${stats.healthyFruits}',
                                                             radius: 56,
@@ -157,8 +157,8 @@ class StatisticsBody extends StatelessWidget {
                                                             color: const Color(
                                                               0xFFDC2626,
                                                             ),
-                                                            value:
-                                                                stats.rottenPercentage,
+                                                            value: stats
+                                                                .rottenPercentage,
                                                             title:
                                                                 '${stats.rottenPercentage.toStringAsFixed(1)}%\n${stats.rottenFruits}',
                                                             radius: 56,

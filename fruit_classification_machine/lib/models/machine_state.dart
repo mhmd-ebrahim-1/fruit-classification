@@ -4,6 +4,7 @@ class MachineState {
   final double currentSpeed;
   final double currentScore;
   final String lastClassification; // 'healthy', 'rotten', or 'unknown'
+  final String lastLabel; // Full label like 'Apple Healthy' or 'Tomato Rotten'
   final int totalFruitsProcessed;
   final int healthyFruits;
   final int rottenFruits;
@@ -14,6 +15,7 @@ class MachineState {
     required this.currentSpeed,
     required this.currentScore,
     required this.lastClassification,
+    required this.lastLabel,
     required this.totalFruitsProcessed,
     required this.healthyFruits,
     required this.rottenFruits,
@@ -27,6 +29,7 @@ class MachineState {
       currentSpeed: (json['current_speed'] as num? ?? 0.0).toDouble(),
       currentScore: (json['current_score'] as num? ?? 0.0).toDouble(),
       lastClassification: json['last_classification'] as String? ?? 'unknown',
+      lastLabel: json['last_label'] as String? ?? 'Unknown',
       totalFruitsProcessed: json['total_fruits'] as int? ?? 0,
       healthyFruits: json['healthy_fruits'] as int? ?? 0,
       rottenFruits: json['rotten_fruits'] as int? ?? 0,
@@ -41,6 +44,7 @@ class MachineState {
       'current_speed': currentSpeed,
       'current_score': currentScore,
       'last_classification': lastClassification,
+      'last_label': lastLabel,
       'total_fruits': totalFruitsProcessed,
       'healthy_fruits': healthyFruits,
       'rotten_fruits': rottenFruits,
@@ -54,6 +58,7 @@ class MachineState {
     double? currentSpeed,
     double? currentScore,
     String? lastClassification,
+    String? lastLabel,
     int? totalFruitsProcessed,
     int? healthyFruits,
     int? rottenFruits,
@@ -64,6 +69,7 @@ class MachineState {
       currentSpeed: currentSpeed ?? this.currentSpeed,
       currentScore: currentScore ?? this.currentScore,
       lastClassification: lastClassification ?? this.lastClassification,
+      lastLabel: lastLabel ?? this.lastLabel,
       totalFruitsProcessed: totalFruitsProcessed ?? this.totalFruitsProcessed,
       healthyFruits: healthyFruits ?? this.healthyFruits,
       rottenFruits: rottenFruits ?? this.rottenFruits,

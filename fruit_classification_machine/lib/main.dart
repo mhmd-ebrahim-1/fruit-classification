@@ -48,10 +48,10 @@ class FruitClassificationApp extends StatelessWidget {
               primary: Color(0xFF059669), // Healthy Green
               secondary: Color(0xFFDC2626), // Rotten Red
               tertiary: Color(0xFF0284C7),
-              surface: Color(0xFFF8FAFC),
+              surface: Color(0xFFFBFCFD),
               onSurface: Color(0xFF0F172A),
             ),
-            scaffoldBackgroundColor: const Color(0xFFF4F8FF),
+            scaffoldBackgroundColor: const Color(0xFFF0F5FB),
             textTheme: lightTextTheme.copyWith(
               headlineSmall: lightTextTheme.headlineSmall?.copyWith(
                 fontSize: 22,
@@ -121,10 +121,10 @@ class FruitClassificationApp extends StatelessWidget {
               primary: Color(0xFF10B981), // Healthy Green (Lighter for dark mode)
               secondary: Color(0xFFF87171), // Rotten Red (Lighter for dark mode)
               tertiary: Color(0xFF38BDF8),
-              surface: Color(0xFF121A2B),
+              surface: Color(0xFF1A2332),
               onSurface: Color(0xFFE2E8F0),
             ),
-            scaffoldBackgroundColor: const Color(0xFF070D19),
+            scaffoldBackgroundColor: const Color(0xFF111B27),
             textTheme: darkTextTheme.copyWith(
               headlineSmall: darkTextTheme.headlineSmall?.copyWith(
                 fontSize: 22,
