@@ -24,6 +24,175 @@ fruit_programs/
 │   └── state.py
 ├── fruit_classification_machine/ # Flutter mobile app
 ├── newmodel/                    # Pre-trained ML models
+│   └── best_model.keras         # Primary model (82.6 MB, 99% accuracy)
+├── data/                        # Runtime database
+│   └── fruit_classification.db
+├── logs/                        # Application logs
+├── requirements.txt             # Python dependencies
+└── server.py                    # Flask entry point
+```
+
+---
+
+## 🚀 Quick Start
+
+### Backend Server Setup
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Start the server
+python server.py
+```
+
+**Expected Output:**
+```
+Starting Fruit Classification Server...
+Server running at http://localhost:5000
+```
+
+### Test API Health
+
+```bash
+curl http://localhost:5000/health
+```
+
+### Start Flutter Mobile App
+
+```bash
+cd fruit_classification_machine
+flutter pub get
+flutter run
+```
+
+---
+
+## 🧠 ML Model
+
+| Model | Size | Accuracy | Input | Output |
+|-------|------|----------|-------|--------|
+| `best_model.keras` | 82.6 MB | 99% | 224×224 RGB | 28 classes |
+
+### Classification System
+
+- **Classes**: 28 (14 fruits × 2 conditions: healthy/rotten)
+- **Fruits**: Apple, Banana, Bell Pepper, Carrot, Cucumber, Grape, Guava, Jujube, Mango, Orange, Pomegranate, Potato, Strawberry, Tomato
+- **Input Size**: 224×224 RGB images
+- **Threshold**: 0.5 confidence
+- **Speed**: 50-100ms per image
+
+---
+
+## 📱 API Endpoints
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| GET | `/health` | Server health check |
+| GET | `/video` | Live video stream |
+| POST | `/classify` | Classify image |
+| GET | `/api/stats` | Classification statistics |
+
+---
+
+## ⚙️ Configuration
+
+Edit `backend/config.py`:
+
+```python
+CAMERA_ID = 0                           # Camera device ID
+MODEL_PATH = 'newmodel/best_model.keras'
+SCORE_THRESHOLD = 0.5
+SERIAL_PORT_DEFAULT = '/dev/ttyACM0'   # Arduino port
+```
+
+---
+
+## 🔧 System Requirements
+
+- **Python**: 3.10+
+- **TensorFlow**: 2.12+
+- **OpenCV**: 4.5+
+- **Flutter**: 3.10+ (for mobile)
+- **Camera**: USB webcam
+- **OS**: Linux/Windows/macOS
+
+---
+
+## 📊 Database
+
+- **Type**: SQLite
+- **Location**: `data/fruit_classification.db`
+- **Auto-created** on first run
+- Stores classification logs with timestamps
+
+---
+
+## 🐛 Troubleshooting
+
+### Camera not opening?
+```bash
+ls /dev/video*
+# Update CAMERA_ID in backend/config.py
+```
+
+### Model loading fails?
+```bash
+ls -lh newmodel/best_model.keras
+python -c "import tensorflow; print(tensorflow.__version__)"
+```
+
+### Server port already in use?
+```bash
+kill -9 $(lsof -t -i:5000)
+```
+
+---
+
+## 📚 Documentation
+
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** - System architecture & components
+
+---
+
+## 📄 Technology Stack
+
+- **TensorFlow/Keras** - Deep learning
+- **OpenCV** - Image processing
+- **Flask** - Backend API
+- **Flutter** - Mobile UI
+- **PySerial** - Arduino communication
+- **SQLite** - Database
+
+---
+
+**Last Updated**: April 19, 2026
+# 🍎 Fruit Classification System
+
+A complete fruit classification and quality assessment system with backend server, mobile app, and hardware integration. Uses deep learning (99% accuracy) to classify 28 fruit types (14 fruits × 2 conditions: healthy/rotten).
+
+## 📸 Gallery
+
+| System Architecture | Demo #1 | Demo #2 |
+|---|---|---|
+| ![System](images/Gemini_Generated_Image_ac3yzoac3yzoac3y.png) | ![Demo1](images/photo_2026-04-09_09-27-24.jpg) | ![Demo2](images/photo_2026-04-09_09-27-29.jpg) |
+
+---
+
+## 📋 Project Structure
+
+```
+fruit_programs/
+├── backend/                      # Python Flask server
+│   ├── config.py                # Configuration
+│   ├── model_service.py         # ML model inference
+│   ├── camera_service.py        # Camera handling
+│   ├── database_service.py      # Database operations
+│   ├── arduino_service.py       # Arduino integration
+│   ├── routes.py                # API endpoints
+│   └── state.py
+├── fruit_classification_machine/ # Flutter mobile app
+├── newmodel/                    # Pre-trained ML models
 │   ├── best_model.keras         # Primary (82.6 MB, 99% accuracy)
 │   ├── fruit_classifier_final.keras
 │   ├── fruit_fresh_rotten_model.keras
