@@ -28,7 +28,7 @@ An intelligent system that automatically classifies fruits and determines their 
 ### Live Demo Screenshots
 | System Architecture | Demo #1 | Demo #2 |
 |---|---|---|
-| ![System](images/Gemini_Generated_Image_ac3yzoac3yzoac3y.png) | ![Demo1](images/photo_2026-04-09_09-27-24.jpg) | ![Demo2](images/photo_2026-04-09_09-27-29.jpg) |
+|  ![Demo1](images/photo_2026-04-09_09-27-24.jpg) | ![Demo2](images/photo_2026-04-09_09-27-29.jpg) |
 
 ---
 
